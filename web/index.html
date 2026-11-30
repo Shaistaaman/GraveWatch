@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GraveWatch: where do your Kiro specs and your code disagree?</title>
+<meta name="description" content="Paste a GitHub repo. GraveWatch finds the requirements nobody built and the code nobody asked for. Runs in your browser.">
+<style>
+  :root { --bg:#0b0714; --card:#171026; --line:#2c2147; --ink:#e9e4f5; --mute:#9a8fb5; --purple:#b388ff; --amber:#ffb454; --red:#ff6b81; --green:#6ee7a8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink);
+    background: radial-gradient(1200px 600px at 50% -10%, #2a1650 0%, transparent 60%), var(--bg); min-height:100vh; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 20px 60px; }
+  .hero { text-align:center; }
+  .ghost { font-size:64px; display:inline-block; animation: float 3.2s ease-in-out infinite; filter: drop-shadow(0 0 16px #b388ff88); }
+  @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+  h1 { margin:6px 0 4px; font-size:48px; letter-spacing:.02em; } h1 span { color:var(--purple); }
+  .lead { color:var(--mute); font-size:18px; max-width:620px; margin:8px auto 28px; line-height:1.5; }
+  form { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; display:grid; gap:12px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  label { font-size:13px; color:var(--mute); display:block; margin-bottom:6px; }
+  input[type="url"], input[type="text"], input[type="password"] { width:100%; background:#0f0a1d; color:var(--ink); border:1px solid var(--line);
+    border-radius:10px; padding:13px 14px; font:inherit; }
+  input:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline:2px solid var(--purple); outline-offset:2px; }
+  .grow { flex:1 1 360px; }
+  button { font:inherit; cursor:pointer; border-radius:10px; padding:13px 20px; border:1px solid var(--line); background:#221736; color:var(--ink); }
+  button.primary { background:var(--purple); color:#1a0f33; border-color:var(--purple); font-weight:700; }
+  button:disabled { opacity:.6; cursor:progress; }
+  details { color:var(--mute); font-size:14px; } summary { cursor:pointer; width:fit-content; }
+  details .field { margin-top:10px; max-width:480px; }
+  .hint { font-size:12px; color:var(--mute); margin:6px 0 0; line-height:1.4; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:13px; color:var(--mute); }
+  .chips button { padding:6px 12px; font-size:13px; border-radius:999px; }
+  .privacy { color:var(--mute); font-size:13px; text-align:center; margin:14px 0 0; }
+  #status { min-height:24px; margin:18px 0 0; color:var(--purple); text-align:center; }
+  #error { display:none; background:#2a0f19; border:1px solid #7a2a3a; border-radius:12px; padding:14px 18px; margin-top:18px; }
+  #error strong { color:var(--red); } #error p { margin:6px 0 0; line-height:1.5; }
+  #results { display:none; margin-top:26px; }
+  .results-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px; color:var(--mute); font-size:14px; }
+  .results-bar a { color:var(--purple); }
+  iframe { width:100%; height:85vh; min-height:560px; border:1px solid var(--line); border-radius:14px; background:var(--bg); }
+  .notes { margin-top:34px; color:var(--mute); font-size:13px; line-height:1.6; }
+  .notes h2 { font-size:15px; color:var(--ink); margin:0 0 6px; }
+  .notes ul { margin:0; padding-left:20px; }
+  @media (prefers-reduced-motion: reduce) { .ghost { animation:none } }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="ghost" aria-hidden="true">👻</div>
+    <h1>Grave<span>Watch</span></h1>
+    <p class="lead">Paste a GitHub repo built with Kiro specs. See the requirements nobody built, the tasks checked off for nothing, and the code nobody asked for.</p>
+  </section>
+
+  <form id="scan-form" autocomplete="off">
+    <div class="row">
+      <div class="grow">
+        <label for="repo-url">GitHub repository</label>
+        <input id="repo-url" type="url" inputmode="url" placeholder="https://github.com/owner/repo" spellcheck="false" required>
+      </div>
+      <div style="align-self:end"><button id="scan-button" class="primary" type="submit">Summon the ghosts</button></div>
+    </div>
+    <details>
+      <summary>Private repo, or hit GitHub's rate limit?</summary>
+      <div class="field">
+        <label for="token">GitHub token (optional)</label>
+        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_… or github_pat_…">
+        <p class="hint">Needs read access to the repo. It is sent only to GitHub, kept in memory for this tab, and never stored. Closing the tab forgets it.</p>
+      </div>
+    </details>
+    <div class="chips" id="chips">
+      <span>No repo handy?</span>
+      <button id="sample-button" type="button">Try the haunted shop</button>
+    </div>
+  </form>
+  <p class="privacy">Runs in your browser. Files go from GitHub straight to this page. There is no GraveWatch server.</p>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="error" role="alert"></div>
+
+  <section id="results" aria-label="Scan results">
+    <div class="results-bar"><span id="results-title"></span><a id="download" href="#">Download report (.html)</a></div>
+    <iframe id="report" title="GraveWatch report" sandbox="allow-scripts"></iframe>
+  </section>
+
+  <section class="notes">
+    <h2>What to know</h2>
+    <ul>
+      <li>It compares <code>.kiro/specs/*/requirements.md</code> and <code>tasks.md</code> with TypeScript, JavaScript and Python code. Other languages and files, such as workflow YAML, are not read.</li>
+      <li>Matching uses names, comments, tags like <code>// @req 2.1</code> and files named in tasks. It is a heuristic, so a "ghost" means "no evidence found", and a tag fixes any wrong verdict.</li>
+      <li>Large repos are capped at 300 files. The report says what was skipped.</li>
+    </ul>
+  </section>
+</main>
+<script src="app.js" defer></script>
+</body>
+</html>

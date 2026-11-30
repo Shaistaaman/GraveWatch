@@ -1,0 +1,10 @@
+node_modules/
+dist/
+site/
+reports/
+.env
+.env.*
+*.log
+.DS_Store
+
+# Do NOT ignore .kiro/ - judges need to see specs, hooks and steering.

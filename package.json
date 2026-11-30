@@ -1,0 +1,33 @@
+{
+  "name": "gravewatch",
+  "version": "0.1.0",
+  "description": "Finds ghost requirements and zombie code by checking your Kiro specs against your code.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "gravewatch": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json",
+    "scan": "tsx src/cli.ts scan .",
+    "scan:html": "tsx src/cli.ts scan . --html reports/graveyard.html",
+    "demo": "tsx src/cli.ts scan examples/haunted-shop --html reports/haunted-shop.html",
+    "mcp": "tsx src/mcp.ts",
+    "web:build": "node scripts/build-web.mjs",
+    "web": "node scripts/build-web.mjs && node scripts/serve-web.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

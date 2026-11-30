@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Haunting check after each task",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task is completed, scan the repo for ghost requirements, lying tasks and zombie code.",
+      "action": {
+        "type": "command",
+        "command": "npm run --silent scan",
+        "timeout": 60
+      }
+    }
+  ]
+}

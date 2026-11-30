@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Rescan when a spec changes",
+      "trigger": "PostFileSave",
+      "description": "When a requirements.md or tasks.md is saved, rescan so new ghosts show up immediately.",
+      "matcher": "\\.kiro/specs/.*/(requirements|tasks)\\.md$",
+      "action": {
+        "type": "command",
+        "command": "npm run --silent scan",
+        "timeout": 60
+      }
+    }
+  ]
+}
