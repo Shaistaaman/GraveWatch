@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "gravewatch": {
+      "command": "npx",
+      "args": ["tsx", "src/mcp.ts"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": [
+        "list_ghost_requirements",
+        "list_zombie_code",
+        "get_requirement_status",
+        "get_haunting_summary"
+      ]
+    }
+  }
+}
