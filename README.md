@@ -17,6 +17,52 @@ Each spec and the whole repo get a **haunting score** from 0 (peaceful) to 100 (
 
 Read-only, no telemetry, no API keys. The CLI and MCP server make no network calls. The web app runs in your browser and talks only to GitHub.
 
+## How it fits together
+
+One pure engine takes a map of `path → text` and returns a report. Two adapters feed it files, and three front ends show the result.
+
+```mermaid
+flowchart LR
+    subgraph IN["Where the files come from"]
+        GH["GitHub repo<br/>(public, or private with a token)"]
+        DISK["Local folder"]
+    end
+
+    subgraph ADAPT["Adapters"]
+        GHJS["github.ts<br/>fetch specs + code<br/>(300 files max)"]
+        NODE["node-io.ts<br/>read folder<br/>(read-only)"]
+    end
+
+    subgraph ENGINE["Engine (pure, no disk, no network)"]
+        direction TB
+        SPECS["specs.ts<br/>parse requirements.md<br/>and tasks.md"]
+        SCAN["scanner.ts<br/>exports, tests,<br/>@req tags"]
+        MATCH["matcher.ts<br/>keyword match + confidence<br/>tags + files named in tasks"]
+        ANALYZE["analyze.ts<br/>classify + haunting score"]
+        SPECS --> MATCH
+        SCAN --> MATCH
+        MATCH --> ANALYZE
+    end
+
+    REPORT[("Report<br/>ghost, unburied, alive<br/>zombie, restless, lying")]
+
+    subgraph OUT["Front ends"]
+        WEB["Web app<br/>graveyard page<br/>in a sandboxed iframe"]
+        CLI["CLI<br/>text, --json, --html<br/>--fail-above for CI"]
+        MCP["MCP server<br/>4 read-only tools"]
+    end
+
+    KIRO(["Kiro agent"])
+
+    GH --> GHJS --> ENGINE
+    DISK --> NODE --> ENGINE
+    ANALYZE --> REPORT
+    REPORT --> WEB
+    REPORT --> CLI
+    REPORT --> MCP
+    MCP <-->|"stdio"| KIRO
+```
+
 ## Web app: paste a GitHub URL
 
 ```bash
